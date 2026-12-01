@@ -37,6 +37,11 @@ form.addEventListener("submit", async event => {
     if (!response.ok) throw Error(response.status === 400 ? "Please check your answers and try again." : "Your request could not be saved. Please try again.");
     const receipt = await response.json();
     if (receipt.saved !== true || receipt.requestId !== requestId) throw Error("We could not confirm receipt. Please check the spreadsheet before retrying.");
+    // This form currently accepts fictional test submissions only.
+    // Keep conversion tracking disabled until a reviewed production flow exists.
+    // In that flow, emit CompleteRegistration once per confirmed real receipt,
+    // only with approved tracking consent and without form data.
+
     }
     form.reset();
     form.hidden = true;
