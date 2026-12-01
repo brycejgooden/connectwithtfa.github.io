@@ -6,7 +6,7 @@ for (const [name, choices] of Object.entries(config.options)) {
   if (select.required) select.add(new Option("Select an option", ""));
   for (const choice of choices) select.add(new Option(choice, choice));
 }
-document.querySelector("#demo").hidden = !config.demo;
+document.querySelector("#demo").hidden = false;
 const params = new URLSearchParams(location.search);
 const city = params.get("office");
 const office = config.options.office.find(value => value.toLowerCase().replaceAll(" ", "-") === city);
@@ -33,18 +33,17 @@ form.addEventListener("submit", async event => {
     if (!config.demo) {
     if (!/example\.(com|org|net)$/i.test(fields.email.trim().split("@").pop())) throw Error("Testing only: use a fictional email at example.com, example.org or example.net.");
     const testPayload = {fields,attribution,requestId};
-    const response = await fetch(endpoint, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload:JSON.stringify(testPayload)})});
-    if (response.type !== "opaque") {
+    const response = await fetch(endpoint, {method:"POST", body:new URLSearchParams({payload:JSON.stringify(testPayload)})});
+    if (response.type === "opaque") throw Error("Unable to verify spreadsheet storage.");
     if (!response.ok) throw Error(response.status === 400 ? "Please check your answers and try again." : "Your request could not be saved. Please try again.");
     const receipt = await response.json();
-    if (receipt.saved !== true || receipt.requestId !== requestId) throw Error("We could not confirm receipt. Please try again.");
-    }
+    if (receipt.saved !== true || receipt.requestId !== requestId) throw Error("We could not confirm receipt. Please check the spreadsheet before retrying.");
     }
     form.reset();
     form.hidden = true;
-    document.querySelector("#message").textContent = config.demo ? "Your sample consultation request is complete. This preview does not contact an advisor." : "Your test request was sent. Check Make.com to verify receipt. No advisor will be notified and spreadsheet storage has not been confirmed.";
+    document.querySelector("#message").textContent = config.demo ? "Your sample consultation request is complete. This preview does not contact an advisor." : "Your test consultation request was saved to Google Sheets. No advisor will be notified.";
     const thanks = document.querySelector("#thanks");
     thanks.hidden = false;
     thanks.focus();
-  } catch (e) { error.textContent = e instanceof TypeError ? "The connection could not be completed. Check your internet connection and Make webhook." : e.message; } finally { button.disabled = false; button.textContent = "Request my consultation"; }
+  } catch (e) { error.textContent = e instanceof TypeError ? "The connection could not be completed. Check Google Sheets for your test row before retrying. The browser could not confirm storage." : e.message; } finally { button.disabled = false; button.textContent = "Request my consultation"; }
 });
