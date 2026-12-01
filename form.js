@@ -32,7 +32,9 @@ form.addEventListener("submit", async event => {
     if (!fields.first.trim() || !fields.last.trim()) throw Error("Enter your first and last name.");
     if (!config.demo) {
     if (!/example\.(com|org|net)$/i.test(fields.email.trim().split("@").pop())) throw Error("Testing only: use a fictional email at example.com, example.org or example.net.");
-    const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({fields,attribution,requestId})});
+    const testPayload = {fields,attribution,requestId};
+    const response = await fetch(endpoint, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload:JSON.stringify(testPayload)})});
+    if (response.type === "opaque") { error.textContent = "Test request sent. Check Make.com for the incoming data. Saving has not been confirmed."; return; }
     if (!response.ok) throw Error(response.status === 400 ? "Please check your answers and try again." : "Your request could not be saved. Please try again.");
     const receipt = await response.json();
     if (receipt.saved !== true || receipt.requestId !== requestId) throw Error("We could not confirm receipt. Please try again.");
@@ -43,5 +45,5 @@ form.addEventListener("submit", async event => {
     const thanks = document.querySelector("#thanks");
     thanks.hidden = false;
     thanks.focus();
-  } catch (e) { error.textContent = e.message; } finally { button.disabled = false; button.textContent = "Request my consultation"; }
+  } catch (e) { error.textContent = e instanceof TypeError ? "The connection could not be completed. Check your internet connection and Make webhook." : e.message; } finally { button.disabled = false; button.textContent = "Request my consultation"; }
 });
