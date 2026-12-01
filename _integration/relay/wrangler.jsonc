@@ -1,0 +1,9 @@
+{
+  "name": "tfa-consultation-intake",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "vars": {"FORM_ORIGIN": "https://brycejgooden.github.io", "MODE": "demo"},
+  "ratelimits": [{"name": "INTAKE_LIMIT", "namespace_id": "1001", "simple": {"limit": 8, "period": 60}}],
+  "observability": {"enabled": false}
+}
