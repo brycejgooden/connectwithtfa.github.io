@@ -34,14 +34,15 @@ form.addEventListener("submit", async event => {
     if (!/example\.(com|org|net)$/i.test(fields.email.trim().split("@").pop())) throw Error("Testing only: use a fictional email at example.com, example.org or example.net.");
     const testPayload = {fields,attribution,requestId};
     const response = await fetch(endpoint, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload:JSON.stringify(testPayload)})});
-    if (response.type === "opaque") { error.textContent = "Test request sent. Check Make.com for the incoming data. Saving has not been confirmed."; return; }
+    if (response.type !== "opaque") {
     if (!response.ok) throw Error(response.status === 400 ? "Please check your answers and try again." : "Your request could not be saved. Please try again.");
     const receipt = await response.json();
     if (receipt.saved !== true || receipt.requestId !== requestId) throw Error("We could not confirm receipt. Please try again.");
     }
+    }
     form.reset();
     form.hidden = true;
-    document.querySelector("#message").textContent = config.demo ? "Your sample consultation request is complete. This preview does not contact an advisor." : "A Tristate Financial Advisors team member will reach out about your retirement consultation using the contact details you provided.";
+    document.querySelector("#message").textContent = config.demo ? "Your sample consultation request is complete. This preview does not contact an advisor." : "Your test request was sent. Check Make.com to verify receipt. No advisor will be notified and spreadsheet storage has not been confirmed.";
     const thanks = document.querySelector("#thanks");
     thanks.hidden = false;
     thanks.focus();
