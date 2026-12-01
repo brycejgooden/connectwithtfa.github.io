@@ -1,6 +1,6 @@
 const form = document.querySelector("form");
 const endpoint = window.TFA_CONFIG.endpoint;
-const config = { demo: !endpoint, options: {"timeline":["Prefer not to say","Already retired","Within a year","In 1–5 years","In 6–10 years","More than 10 years from now","Still figuring it out"],"office":["Philadelphia","Pittsburgh","Wilmington","Washington D.C.","Help me choose an office"],"topic":["Preparing to retire","Creating income in retirement","Understanding Social Security timing","Reviewing a workplace retirement plan","Managing investments in retirement","I’m not sure where to start"],"method":["No preference","Email","Phone"],"time":["No preference","Morning","Afternoon"]}, keys: ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","placement","campaign_id","adset_id","ad_id"] };
+const config = { demo: !endpoint, options: {"timeline":["Prefer not to say","Already retired","Within a year","In 1–5 years","In 6–10 years","More than 10 years from now","Still figuring it out"],"state":["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","American Samoa","Guam","Northern Mariana Islands","Puerto Rico","U.S. Virgin Islands"],"assetLevel":["Prefer not to say","Under $100,000","$100,000 to under $250,000","$250,000 to under $500,000","$500,000 to under $1 million","$1 million or more"],"topic":["Preparing to retire","Creating income in retirement","Understanding Social Security timing","Reviewing a workplace retirement plan","Managing investments in retirement","I’m not sure where to start"],"method":["No preference","Email","Phone"],"time":["No preference","Morning","Afternoon"]}, keys: ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","placement","campaign_id","adset_id","ad_id"] };
 for (const [name, choices] of Object.entries(config.options)) {
   const select = form.elements[name];
   if (select.required) select.add(new Option("Select an option", ""));
@@ -8,9 +8,6 @@ for (const [name, choices] of Object.entries(config.options)) {
 }
 document.querySelector("#demo").hidden = false;
 const params = new URLSearchParams(location.search);
-const city = params.get("office");
-const office = config.options.office.find(value => value.toLowerCase().replaceAll(" ", "-") === city);
-if (office) form.elements.office.value = office;
 const attribution = {};
 for (const key of config.keys) {
   const value = params.get(key);
@@ -28,6 +25,8 @@ form.addEventListener("submit", async event => {
   button.textContent = "Submitting…";
   try {
     const fields = Object.fromEntries(new FormData(form));
+    fields.city = fields.city.trim();
+    if (!fields.city) throw Error("Enter your city or town.");
     if (!/^[+\d().\s-]+$/.test(fields.phone) || !/^\d{7,15}$/.test(fields.phone.replace(/\D/g,""))) throw Error("Enter a phone number with 7 to 15 digits.");
     if (!fields.first.trim() || !fields.last.trim()) throw Error("Enter your first and last name.");
     if (!config.demo) {
