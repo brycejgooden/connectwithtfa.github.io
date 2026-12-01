@@ -1,6 +1,6 @@
 const form = document.querySelector("form");
 const endpoint = window.TFA_CONFIG.endpoint;
-const config = { demo: !endpoint, options: {"timeline":["Prefer not to say","Already retired","Within a year","In 1–5 years","In 6–10 years","More than 10 years from now","Still figuring it out"],"office":["Philadelphia","Pittsburgh","Wilmington","Washington D.C.","Wilmington","Help me choose an office"],"topic":["Preparing to retire","Creating income in retirement","Understanding Social Security timing","Reviewing a workplace retirement plan","Managing investments in retirement","I’m not sure where to start"],"method":["No preference","Email","Phone"],"time":["No preference","Morning","Afternoon"]}, keys: ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","placement","campaign_id","adset_id","ad_id"] };
+const config = { demo: !endpoint, options: {"timeline":["Prefer not to say","Already retired","Within a year","In 1–5 years","In 6–10 years","More than 10 years from now","Still figuring it out"],"office":["Philadelphia","Pittsburgh","Wilmington","Washington D.C.","Help me choose an office"],"topic":["Preparing to retire","Creating income in retirement","Understanding Social Security timing","Reviewing a workplace retirement plan","Managing investments in retirement","I’m not sure where to start"],"method":["No preference","Email","Phone"],"time":["No preference","Morning","Afternoon"]}, keys: ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","placement","campaign_id","adset_id","ad_id"] };
 for (const [name, choices] of Object.entries(config.options)) {
   const select = form.elements[name];
   if (select.required) select.add(new Option("Select an option", ""));
@@ -31,7 +31,8 @@ form.addEventListener("submit", async event => {
     if (!/^[+\d().\s-]+$/.test(fields.phone) || !/^\d{7,15}$/.test(fields.phone.replace(/\D/g,""))) throw Error("Enter a phone number with 7 to 15 digits.");
     if (!fields.first.trim() || !fields.last.trim()) throw Error("Enter your first and last name.");
     if (!config.demo) {
-    const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify({fields,attribution,requestId})});
+    if (!/example\.(com|org|net)$/i.test(fields.email.trim().split("@").pop())) throw Error("Testing only: use a fictional email at example.com, example.org or example.net.");
+    const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({fields,attribution,requestId})});
     if (!response.ok) throw Error(response.status === 400 ? "Please check your answers and try again." : "Your request could not be saved. Please try again.");
     const receipt = await response.json();
     if (receipt.saved !== true || receipt.requestId !== requestId) throw Error("We could not confirm receipt. Please try again.");
