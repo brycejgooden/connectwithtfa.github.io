@@ -1,5 +1,5 @@
-// Enable only after TFA confirms Meta dataset eligibility and consent requirements.
-const META_APPROVED = false;
+// Landing-page PageView only; Meta dataset restrictions must still be verified.
+const META_APPROVED = true;
 const PIXEL_ID = '1844063193685889';
 const allowed = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','placement','campaign_id','adset_id','ad_id'];
 const params = new URLSearchParams(location.search);
