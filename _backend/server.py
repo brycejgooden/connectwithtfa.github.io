@@ -38,10 +38,11 @@ class Intake(BaseHTTPRequestHandler):
             rid = str(uuid.UUID(data['requestId'], version=4))
             f, a = data['fields'], data['attribution']
             valid = (rid == data['requestId'] and isinstance(f, dict) and isinstance(a, dict)
-                     and set(f) == set(OPTIONS) | {'first','last','email','phone','consent'}
+                     and set(f) == set(OPTIONS) | {'first','last','email','phone','consent','city'}
                      and all(isinstance(v,str) for v in f.values())
                      and all(f[k] in vals for k, vals in OPTIONS.items())
                      and all(0 < len(f[k].strip()) <= 60 for k in ('first','last'))
+                     and 0 < len(f['city'].strip()) <= 100
                      and len(f['email']) <= 180 and re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', f['email'])
                      and re.fullmatch(r'[0-9+ ().-]{7,25}', f['phone'])
                      and 7 <= len(re.sub(r'\D','',f['phone'])) <= 15 and f['consent'] == 'on'
