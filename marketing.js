@@ -9,7 +9,7 @@ for (const key of allowed) {
  if (value && /^[\w .|()/-]{1,120}$/.test(value)) attribution.set(key,value);
 }
 const next = document.getElementById('continue');
-next.href = './index.html' + (attribution.size ? '?' + attribution.toString() : '');
+next.href = next.getAttribute('href') + (attribution.size ? '?' + attribution.toString() : '');
 // Remove query parameters before any third-party script is loaded.
 history.replaceState(null,'',location.pathname);
 if (META_APPROVED) {
