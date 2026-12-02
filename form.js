@@ -56,8 +56,9 @@ form.addEventListener("submit", async event => {
     }
     form.reset();
     form.hidden = true;
-    document.querySelector("#message").textContent = config.production ? "Your consultation request has been received." : "Your test consultation request was saved to Google Sheets. No advisor will be notified.";
+    document.querySelector("#message").textContent = config.production ? "Your consultation request has been successfully received. A member of our team will be in touch to discuss your financial goals and next steps." : "Your test consultation request was saved to Google Sheets. No advisor will be notified.";
     const thanks = document.querySelector("#thanks");
+    thanks.querySelector("h1").textContent = config.production ? "Thank you for reaching out." : "Thank you for your test request.";
     thanks.hidden = false;
     thanks.focus();
   } catch (e) { error.textContent = e instanceof TypeError ? "The connection could not be completed. Please retry. Your request ID will be retained to prevent duplicate submissions." : e.message; } finally { if (window.turnstile) window.turnstile.reset(); button.disabled = false; button.textContent = "Request my consultation"; }
