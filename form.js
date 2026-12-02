@@ -21,7 +21,7 @@ async function initialize() {
   try {
     const response = await fetch(endpoint, {credentials:"omit", referrerPolicy:"no-referrer", cache:"no-store"});
     const health = await response.json();
-    if (!response.ok || health.available !== true || health.version !== "2.0" || !["test","production"].includes(health.mode)) throw Error("Unavailable");
+    if (!response.ok || health.available !== true || health.version !== "2.1" || health.captcha !== true || !["test","production"].includes(health.mode)) throw Error("Unavailable");
     config.production = health.mode === "production";
     notice.hidden = config.production;
     form.querySelector("button").disabled = false;
@@ -44,7 +44,10 @@ form.addEventListener("submit", async event => {
     if (!fields.first.trim() || !fields.last.trim()) throw Error("Enter your first and last name.");
     if (!config.demo) {
     if (!config.production && !/^example\.(com|org|net)$/i.test(fields.email.trim().split("@").pop())) throw Error("Testing only: use a fictional email at example.com, example.org or example.net.");
-    const testPayload = {fields,attribution,requestId};
+    const captchaToken = fields["cf-turnstile-response"];
+    delete fields["cf-turnstile-response"];
+    if (!captchaToken) throw Error("Please complete the security verification.");
+    const testPayload = {fields,attribution,requestId,captchaToken};
     const response = await fetch(endpoint, {method:"POST", credentials:"omit", referrerPolicy:"no-referrer", body:new URLSearchParams({payload:JSON.stringify(testPayload)})});
     if (response.type === "opaque") throw Error("Unable to verify spreadsheet storage.");
     if (!response.ok) throw Error(response.status === 400 ? "Please check your answers and try again." : "Your request could not be saved. Please try again.");
@@ -57,5 +60,5 @@ form.addEventListener("submit", async event => {
     const thanks = document.querySelector("#thanks");
     thanks.hidden = false;
     thanks.focus();
-  } catch (e) { error.textContent = e instanceof TypeError ? "The connection could not be completed. Please retry. Your request ID will be retained to prevent duplicate submissions." : e.message; } finally { button.disabled = false; button.textContent = "Request my consultation"; }
+  } catch (e) { error.textContent = e instanceof TypeError ? "The connection could not be completed. Please retry. Your request ID will be retained to prevent duplicate submissions." : e.message; } finally { if (window.turnstile) window.turnstile.reset(); button.disabled = false; button.textContent = "Request my consultation"; }
 });
